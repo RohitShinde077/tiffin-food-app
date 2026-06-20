@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log in — Tiffin</title>
+    <style>
+      :root {
+        --charcoal: #1f1b19;
+        --charcoal-soft: #2a2422;
+        --cream: #fbf3e8;
+        --chili: #e8472b;
+        --mustard: #f2a93b;
+        --leaf: #5b7553;
+        --line: rgba(251, 243, 232, 0.12);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--charcoal);
+        color: var(--cream);
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .card {
+        background: var(--charcoal-soft);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 40px 36px;
+        width: 100%;
+        max-width: 400px;
+      }
+
+      .logo {
+        font-size: 1.4rem;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 28px;
+      }
+
+      .logo span {
+        color: var(--chili);
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 6px;
+        text-align: center;
+      }
+
+      .subtitle {
+        text-align: center;
+        opacity: 0.65;
+        font-size: 0.9rem;
+        margin-bottom: 28px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        margin-bottom: 6px;
+        opacity: 0.85;
+      }
+
+      .field {
+        margin-bottom: 18px;
+      }
+
+      input {
+        width: 100%;
+        background: var(--charcoal);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        color: var(--cream);
+        font-size: 0.95rem;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      input:focus {
+        border-color: var(--mustard);
+      }
+
+      .submit-btn {
+        width: 100%;
+        background: var(--chili);
+        color: #fff;
+        border: none;
+        border-radius: 999px;
+        padding: 13px 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: background 0.2s;
+      }
+
+      .submit-btn:hover {
+        background: #d93d22;
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .error-msg {
+        background: rgba(232, 71, 43, 0.12);
+        color: #ff8a73;
+        border: 1px solid rgba(232, 71, 43, 0.3);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.85rem;
+        margin-bottom: 18px;
+        display: none;
+      }
+
+      .error-msg.show {
+        display: block;
+      }
+
+      .switch-link {
+        text-align: center;
+        margin-top: 22px;
+        font-size: 0.88rem;
+        opacity: 0.75;
+      }
+
+      .switch-link a {
+        color: var(--mustard);
+        font-weight: 600;
+      }
+
+      .switch-link a:hover {
+        text-decoration: underline;
+      }
+
+      .back-link {
+        text-align: center;
+        margin-top: 14px;
+        font-size: 0.82rem;
+        opacity: 0.5;
+      }
+
+      .back-link a:hover {
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="card">
+      <a href="index.html" class="logo">tiffin<span>.</span></a>
+      <h1>Welcome back</h1>
+      <p class="subtitle">Log in to continue ordering.</p>
+
+      <div class="error-msg" id="error-msg"></div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+        <button type="submit" class="submit-btn" id="submit-btn">Log in</button>
+      </form>
+
+      <div class="switch-link">
+        New here? <a href="signup.html">Create an account</a>
+      </div>
+      <div class="back-link"><a href="index.html">← Back to menu</a></div>
+    </div>
+
+    <script>
+      async function handleLogin(e) {
+        e.preventDefault();
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        const errorMsg = document.getElementById("error-msg");
+        const submitBtn = document.getElementById("submit-btn");
+
+        errorMsg.classList.remove("show");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Logging in...";
+
+        try {
+          const response = await fetch("http://localhost:8080/api/auth/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              username,
+              password,
+            }),
+          });
+          const data = await response.json();
+
+          if (data.success) {
+            sessionStorage.setItem("tiffin_user_id", data.userId);
+            sessionStorage.setItem("tiffin_username", data.username);
+
+            // If the user was sent here from checkout, send them back to finish ordering
+            const redirectTo =
+              sessionStorage.getItem("tiffin_redirect_after_login") ||
+              "index.html";
+            sessionStorage.removeItem("tiffin_redirect_after_login");
+            window.location.href = redirectTo;
+          } else {
+            errorMsg.textContent =
+              data.message || "Invalid username or password.";
+            errorMsg.classList.add("show");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Log in";
+          }
+        } catch (error) {
+          console.error("Login error:", error);
+          errorMsg.textContent =
+            "Could not connect to server. Is the backend running?";
+          errorMsg.classList.add("show");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Log in";
+        }
+      }
+    </script>
+  </body>
+</html>

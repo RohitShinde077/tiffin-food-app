@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your orders — Tiffin</title>
+    <style>
+      :root {
+        --charcoal: #1f1b19;
+        --charcoal-soft: #2a2422;
+        --cream: #fbf3e8;
+        --chili: #e8472b;
+        --mustard: #f2a93b;
+        --leaf: #5b7553;
+        --line: rgba(251, 243, 232, 0.12);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--charcoal);
+        color: var(--cream);
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 48px;
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 0;
+        background: rgba(31, 27, 25, 0.95);
+        backdrop-filter: blur(12px);
+        z-index: 100;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: 800;
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+      }
+
+      .logo span {
+        color: var(--chili);
+      }
+
+      nav ul {
+        display: flex;
+        gap: 28px;
+        list-style: none;
+      }
+
+      nav a {
+        font-size: 0.9rem;
+        opacity: 0.75;
+        transition: opacity 0.2s;
+      }
+
+      nav a:hover,
+      nav a.active {
+        opacity: 1;
+      }
+
+      nav a.active {
+        color: var(--mustard);
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .btn {
+        padding: 9px 20px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition:
+          transform 0.15s,
+          background 0.2s;
+        font-family: inherit;
+      }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--cream);
+        border: 1px solid var(--line);
+      }
+
+      .btn-ghost:hover {
+        border-color: rgba(251, 243, 232, 0.45);
+      }
+
+      .page-header {
+        padding: 48px 48px 8px;
+      }
+
+      .page-header h1 {
+        font-size: 2rem;
+        margin-bottom: 8px;
+      }
+
+      .page-header p {
+        opacity: 0.65;
+        font-size: 0.95rem;
+      }
+
+      .section {
+        padding: 32px 48px 90px;
+      }
+
+      .refresh-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 16px;
+      }
+
+      .refresh-btn {
+        background: var(--charcoal-soft);
+        border: 1px solid var(--line);
+        color: var(--cream);
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        font-family: inherit;
+        transition: border-color 0.2s;
+      }
+
+      .refresh-btn:hover {
+        border-color: var(--mustard);
+      }
+
+      .order-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .order-card {
+        background: var(--charcoal-soft);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px 24px;
+      }
+
+      .order-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .order-id {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+
+      .order-meta {
+        font-size: 0.82rem;
+        opacity: 0.6;
+      }
+
+      .status-pill {
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: capitalize;
+        white-space: nowrap;
+      }
+
+      .status-placed {
+        background: rgba(242, 169, 59, 0.15);
+        color: var(--mustard);
+      }
+
+      .status-preparing {
+        background: rgba(242, 169, 59, 0.15);
+        color: var(--mustard);
+      }
+
+      .status-on_the_way,
+      .status-on-the-way {
+        background: rgba(91, 117, 83, 0.2);
+        color: #8fc77f;
+      }
+
+      .status-delivered {
+        background: rgba(91, 117, 83, 0.25);
+        color: #7bc47a;
+      }
+
+      .status-cancelled {
+        background: rgba(232, 71, 43, 0.15);
+        color: var(--chili);
+      }
+
+      .progress-track {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 18px;
+      }
+
+      .progress-step {
+        flex: 1;
+        height: 4px;
+        border-radius: 4px;
+        background: rgba(251, 243, 232, 0.1);
+      }
+
+      .progress-step.done {
+        background: var(--mustard);
+      }
+
+      .progress-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        opacity: 0.55;
+        margin-top: 6px;
+        margin-bottom: 18px;
+      }
+
+      .item-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-top: 1px solid var(--line);
+        font-size: 0.88rem;
+      }
+
+      .item-row:first-of-type {
+        border-top: 1px solid var(--line);
+      }
+
+      .item-name {
+        opacity: 0.9;
+      }
+
+      .item-restaurant {
+        font-size: 0.76rem;
+        opacity: 0.5;
+        display: block;
+        margin-top: 2px;
+      }
+
+      .item-price {
+        opacity: 0.7;
+        white-space: nowrap;
+        padding-left: 16px;
+      }
+
+      .order-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        opacity: 0.6;
+      }
+
+      .empty-state .emoji {
+        font-size: 3rem;
+        margin-bottom: 16px;
+        display: block;
+      }
+
+      .empty-state a {
+        color: var(--mustard);
+        font-weight: 600;
+      }
+
+      .empty-state a:hover {
+        text-decoration: underline;
+      }
+
+      .error-state {
+        text-align: center;
+        padding: 60px 20px;
+        opacity: 0.7;
+      }
+
+      .error-state .emoji {
+        font-size: 2.5rem;
+        margin-bottom: 14px;
+        display: block;
+      }
+
+      .skeleton {
+        background: var(--charcoal-soft);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px 24px;
+        height: 160px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .skeleton::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(251, 243, 232, 0.04),
+          transparent
+        );
+        animation: shimmer 1.4s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      @media (max-width: 720px) {
+        header {
+          padding: 14px 18px;
+        }
+        nav {
+          display: none;
+        }
+        .page-header {
+          padding: 32px 18px 8px;
+        }
+        .section {
+          padding: 24px 18px 60px;
+        }
+        .order-top {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <a href="index.html" class="logo">tiffin<span>.</span></a>
+      <nav>
+        <ul>
+          <li><a href="index.html">Restaurants</a></li>
+          <li><a href="index.html">Offers</a></li>
+          <li><a href="orders.html" class="active">Track order</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="index.html"
+          ><button class="btn btn-ghost">← Back to menu</button></a
+        >
+      </div>
+    </header>
+
+    <div class="page-header">
+      <h1>Your orders</h1>
+      <p>Track the status of everything you've ordered.</p>
+    </div>
+
+    <section class="section">
+      <div class="refresh-row">
+        <button class="refresh-btn" onclick="loadOrders()">↻ Refresh</button>
+      </div>
+      <div class="order-list" id="order-list">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </section>
+
+    <script>
+      const STATUS_STEPS = ["placed", "preparing", "on_the_way", "delivered"];
+
+      function formatStatus(status) {
+        return (status || "placed").replace(/_/g, " ");
+      }
+
+      function statusClass(status) {
+        return (
+          "status-" + (status || "placed").toLowerCase().replace(/\s+/g, "_")
+        );
+      }
+
+      function progressIndex(status) {
+        const idx = STATUS_STEPS.indexOf((status || "placed").toLowerCase());
+        return idx === -1 ? 0 : idx;
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return "";
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return dateStr;
+        return (
+          d.toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }) +
+          " · " +
+          d.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        );
+      }
+
+      async function loadOrders() {
+        const list = document.getElementById("order-list");
+        list.innerHTML =
+          '<div class="skeleton"></div><div class="skeleton"></div>';
+
+        try {
+          const response = await fetch("http://localhost:8080/api/orders");
+          if (!response.ok) throw new Error("Bad response");
+          const orders = await response.json();
+
+          if (!orders.length) {
+            list.innerHTML = `
+        <div class="empty-state">
+          <span class="emoji">🧾</span>
+          <p>No orders yet.</p>
+          <p style="margin-top:8px"><a href="index.html">Browse restaurants →</a></p>
+        </div>`;
+            return;
+          }
+
+          // Show most recent first
+          orders.sort((a, b) => (b.id || 0) - (a.id || 0));
+
+          list.innerHTML = orders
+            .map((order) => {
+              const stepIdx = progressIndex(order.status);
+              const items = order.items || [];
+              const itemsHtml = items
+                .map(
+                  (item) => `
+        <div class="item-row">
+          <div>
+            <span class="item-name">${item.quantity}× ${item.itemName}</span>
+            <span class="item-restaurant">${item.restaurantName || ""}</span>
+          </div>
+          <span class="item-price">₹${(item.price * item.quantity).toFixed(0)}</span>
+        </div>
+      `,
+                )
+                .join("");
+
+              const progressHtml = STATUS_STEPS.map(
+                (s, i) =>
+                  `<div class="progress-step ${i <= stepIdx ? "done" : ""}"></div>`,
+              ).join("");
+
+              return `
+        <div class="order-card">
+          <div class="order-top">
+            <div>
+              <div class="order-id">Order #${order.id}</div>
+              <div class="order-meta">${formatDate(order.createdAt)} · ${order.customerAddress || ""}</div>
+            </div>
+            <span class="status-pill ${statusClass(order.status)}">${formatStatus(order.status)}</span>
+          </div>
+          <div class="progress-track">${progressHtml}</div>
+          <div class="progress-labels">
+            <span>Placed</span><span>Preparing</span><span>On the way</span><span>Delivered</span>
+          </div>
+          ${itemsHtml}
+          <div class="order-total">
+            <span>Total</span>
+            <span>₹${(order.totalAmount || 0).toFixed(0)}</span>
+          </div>
+        </div>
+      `;
+            })
+            .join("");
+        } catch (error) {
+          console.error("Error loading orders:", error);
+          list.innerHTML = `
+      <div class="error-state">
+        <span class="emoji">⚠️</span>
+        <p>Could not load orders. Is the backend running on localhost:8080?</p>
+      </div>`;
+        }
+      }
+
+      loadOrders();
+    </script>
+  </body>
+</html>
